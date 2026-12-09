@@ -198,6 +198,42 @@ npm install
 cp .env.example .env
 ````
 
+#### Select modules and gateway intents
+
+Set `EBOT_DISABLED_MODULES` to a comma-separated list of modules to skip.
+For voice management only:
+
+```dotenv
+EBOT_DISABLED_MODULES=ai,ascii,currency,history,karma,meme,mimic,tools,weather
+```
+
+```mermaid
+flowchart LR
+    Modules[Enabled modules] --> Union[Union of required gateway intents]
+    Warmup[Guild member cache warmup] --> Union
+    Voice[Voice only, no guild warmup] --> Minimal[Guilds and GuildVoiceStates]
+```
+
+Gateway intents are selected at startup from the enabled modules.
+Voice-only deployments need no privileged intents when `EBOT_CACHE_WARMUP_GUILDS` is empty.
+Re-enable the corresponding intents in the Discord Developer Portal before enabling features that need them.
+
+| Feature | Additional intents |
+|---|---|
+| Voice | GuildVoiceStates |
+| ASCII and meme prefix commands/message listeners | GuildMessages, MessageContent |
+| Tools prefix commands and screenshot emoji metadata | GuildMessages, MessageContent, GuildExpressions |
+| History | GuildMessages, MessageContent, GuildMessageReactions, GuildExpressions |
+| Karma and mimic | Same as history, plus GuildMembers for member-name queries and guild-wide builds |
+| AI, currency and weather slash commands | None beyond Guilds |
+| Nonempty `EBOT_CACHE_WARMUP_GUILDS` | GuildMembers, independently of module selection |
+
+All configurations retain Guilds for guild/channel lifecycle events.
+The default with no disabled modules retains the existing set of intents.
+Core diagnostic listeners observe only the events selected for enabled features; they do not independently require privileged access.
+Voice's controls read the bot's own messages, which are available without Message Content intent.
+Disabling a module does not remove its database, and mimic still requires history when used.
+
 #### Start postgres
 
 ```shell

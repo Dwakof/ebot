@@ -9,7 +9,7 @@ const Pino = require('pino');
 const Hoek = require('@hapi/hoek');
 const Fs   = require('fs/promises');
 
-const { GatewayIntentBits, PermissionsBitField } = require('discord.js');
+const { PermissionsBitField }                    = require('discord.js');
 const { REST }                                   = require('@discordjs/rest');
 const { OAuth2Scopes }                           = require('discord-api-types/v10');
 
@@ -23,7 +23,8 @@ const InteractionHandler        = require('./struct/interaction/interactionHandl
 const ListenerHandler           = require('./struct/listener/listenerHandler');
 const Module                    = require('./struct/module');
 
-const ClientUtil = require('./clientUtil');
+const ClientUtil     = require('./clientUtil');
+const GatewayIntents = require('./gatewayIntents');
 
 module.exports = class EbotClient extends AkairoClient {
 
@@ -52,15 +53,7 @@ module.exports = class EbotClient extends AkairoClient {
 
         super({ ownerID : settings.core.discord.ownerID }, {
             ...settings.core.discord,
-            intents : [
-                GatewayIntentBits.Guilds,
-                GatewayIntentBits.GuildMembers,
-                GatewayIntentBits.GuildMessages,
-                GatewayIntentBits.GuildMessageReactions,
-                GatewayIntentBits.GuildExpressions,
-                GatewayIntentBits.GuildVoiceStates,
-                GatewayIntentBits.MessageContent
-            ]
+            intents : GatewayIntents(settings.core)
         });
 
         this.#settings = settings;
